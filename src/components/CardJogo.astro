@@ -1,0 +1,265 @@
+---
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import type { Jogo } from '../data/jogos';
+import { normalizar } from '../lib/texto';
+
+interface Props {
+  jogo: Jogo;
+  /** Nome da categoria, para a busca encontrar "pokemon" ou "league". */
+  nomeCategoria: string;
+}
+
+const { jogo, nomeCategoria } = Astro.props;
+
+// Sem ícone baixado, o card mostra a inicial do jogo no lugar.
+const icone = `/icones/${jogo.id}.png`;
+const temIcone = existsSync(path.join(process.cwd(), 'public', icone));
+
+const textoBusca = normalizar(
+  [jogo.nome, jogo.descricao, nomeCategoria, new URL(jogo.url).hostname].join(' '),
+);
+---
+
+<li
+  class="card"
+  data-jogo={jogo.id}
+  data-diario={jogo.diario ? '' : undefined}
+  data-busca={textoBusca}
+>
+  <a class="card-link" href={jogo.url} target="_blank" rel="noopener noreferrer">
+    {temIcone ? (
+      <img class="icone" src={icone} alt="" width="36" height="36" decoding="async" />
+    ) : (
+      <span class="icone icone-letra" aria-hidden="true">
+        {jogo.nome.charAt(0)}
+      </span>
+    )}
+    <span class="info">
+      <span class="nome">{jogo.nome}</span>
+      <span class="descricao">{jogo.descricao}</span>
+    </span>
+    <span class="sr-only"> (abre em nova aba)</span>
+  </a>
+
+  {jogo.diario && (
+    <button
+      class="check so-js"
+      type="button"
+      aria-pressed="false"
+      aria-label={`${jogo.nome} jogado hoje`}
+      title="Jogado hoje"
+    >
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </svg>
+    </button>
+  )}
+</li>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+  }
+
+  .card-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    padding: 0.875rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    transition:
+      border-color var(--transicao),
+      background-color var(--transicao),
+      opacity var(--transicao),
+      transform var(--transicao);
+  }
+
+  /* Abre espaço para o botão de check (que só existe com JavaScript). */
+  :global(.js) .card[data-diario] .card-link {
+    padding-right: 3.25rem;
+  }
+
+  .card-link:hover {
+    background: var(--superficie-hover);
+    border-color: var(--borda-forte);
+  }
+
+  .card-link:active {
+    transform: scale(0.99);
+  }
+
+  .card-link:focus-visible {
+    outline-offset: 0;
+    border-color: transparent;
+  }
+
+  .icone {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--raio-sm);
+    object-fit: contain;
+  }
+
+  .icone-letra {
+    display: grid;
+    place-items: center;
+    background: var(--destaque-suave);
+    color: var(--destaque);
+    font-weight: 600;
+  }
+
+  .info {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .nome {
+    font-weight: 550;
+    letter-spacing: -0.01em;
+  }
+
+  .descricao {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--texto-suave);
+    text-wrap: pretty;
+  }
+
+  /* ---------- check do dia ---------- */
+  .check {
+    position: absolute;
+    top: 50%;
+    right: 0.875rem;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    padding: 0;
+    border: 1.5px solid var(--borda-forte);
+    border-radius: 999px;
+    background: transparent;
+    color: transparent;
+    cursor: pointer;
+    transition:
+      color var(--transicao),
+      border-color var(--transicao),
+      background-color var(--transicao);
+  }
+
+  .check svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .check:hover {
+    border-color: var(--destaque);
+    color: var(--destaque);
+  }
+
+  .check[aria-pressed='true'] {
+    background: var(--destaque);
+    border-color: var(--destaque);
+    color: var(--sobre-destaque);
+  }
+
+  .check[aria-pressed='true'] svg {
+    animation: marcar 250ms ease;
+  }
+
+  /* Jogos já jogados hoje ficam esmaecidos, destacando o que falta. */
+  .card[data-jogado] .card-link {
+    opacity: 0.55;
+  }
+
+  .card[data-jogado] .card-link:focus-visible {
+    opacity: 1;
+  }
+
+  /* Só em dispositivos com mouse: no celular o hover "gruda" depois do toque. */
+  @media (hover: hover) {
+    .card[data-jogado] .card-link:hover {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- modo lista: uma linha por jogo, dentro do bloco da categoria ---------- */
+  :global([data-visualizacao='lista']) .card:not([hidden]) ~ .card:not([hidden]) {
+    border-top: 1px solid var(--borda);
+  }
+
+  :global([data-visualizacao='lista']) .card-link {
+    gap: 0.75rem;
+    padding-block: 0.625rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  :global([data-visualizacao='lista']) .card-link:hover {
+    background: var(--superficie-hover);
+  }
+
+  :global([data-visualizacao='lista']) .card-link:active {
+    transform: none;
+  }
+
+  /* O bloco da categoria corta o que vaza, então o contorno de foco fica para dentro. */
+  :global([data-visualizacao='lista']) .card-link:focus-visible {
+    outline-offset: -2px;
+  }
+
+  :global([data-visualizacao='lista']) .icone {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.375rem;
+  }
+
+  :global([data-visualizacao='lista']) .info {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  /* Largura fixa para as descrições começarem todas na mesma coluna. */
+  :global([data-visualizacao='lista']) .nome {
+    flex: 0 0 7.5rem;
+  }
+
+  :global([data-visualizacao='lista']) .nome,
+  :global([data-visualizacao='lista']) .descricao {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* No celular, o nome ocupa só o necessário e sobra mais espaço para a descrição. */
+  @media (max-width: 30rem) {
+    :global([data-visualizacao='lista']) .nome {
+      flex-basis: auto;
+      flex-shrink: 0;
+    }
+  }
+
+  @keyframes marcar {
+    from {
+      scale: 0.4;
+    }
+    60% {
+      scale: 1.15;
+    }
+    to {
+      scale: 1;
+    }
+  }
+</style>

@@ -1,0 +1,63 @@
+<div class="visualizacao so-js" role="group" aria-label="Visualização">
+  <button type="button" data-visualizacao-opcao="grade" aria-pressed="true" title="Grade">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"></rect>
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"></rect>
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"></rect>
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"></rect>
+    </svg>
+    <span class="sr-only">Grade</span>
+  </button>
+  <button type="button" data-visualizacao-opcao="lista" aria-pressed="false" title="Lista">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path>
+    </svg>
+    <span class="sr-only">Lista</span>
+  </button>
+</div>
+
+<style>
+  /* Mesma altura da busca (2.75rem): 2.25rem do botão + padding + borda. */
+  .visualizacao {
+    display: flex;
+    flex: none;
+    gap: 0.125rem;
+    padding: calc(0.25rem - 1px);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--superficie);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-sm);
+    background: transparent;
+    color: var(--texto-fraco);
+    cursor: pointer;
+    transition:
+      color var(--transicao),
+      background-color var(--transicao);
+  }
+
+  button:hover {
+    color: var(--texto);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--borda);
+    color: var(--texto);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

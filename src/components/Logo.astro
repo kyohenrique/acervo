@@ -1,0 +1,26 @@
+---
+interface Props {
+  tamanho?: number;
+}
+
+const { tamanho = 24 } = Astro.props;
+---
+
+<!-- Quatro peças do acervo, uma em destaque. Mesma grade 24×24 do favicon e dos ícones do app. -->
+<svg class="logo" viewBox="0 0 24 24" width={tamanho} height={tamanho} aria-hidden="true">
+  <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+  <rect class="destaque" x="13" y="3" width="8" height="8" rx="2"></rect>
+  <rect x="3" y="13" width="8" height="8" rx="2"></rect>
+  <rect x="13" y="13" width="8" height="8" rx="2"></rect>
+</svg>
+
+<style>
+  .logo {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .destaque {
+    fill: var(--destaque);
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import Busca from '../components/Busca.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Categoria from '../components/Categoria.astro';
+import Visualizacao from '../components/Visualizacao.astro';
+import { categorias, jogos } from '../data/jogos';
+import { LEMA } from '../data/site';
+
+// Proteção contra erro de digitação em jogos.ts: o id é a chave do checklist e do ícone.
+const ids = new Set<string>();
+for (const jogo of jogos) {
+  if (ids.has(jogo.id)) throw new Error(`id repetido em src/data/jogos.ts: "${jogo.id}"`);
+  ids.add(jogo.id);
+}
+
+const grupos = categorias
+  .map((categoria) => ({
+    ...categoria,
+    jogos: jogos.filter((jogo) => jogo.categoria === categoria.id),
+  }))
+  .filter((grupo) => grupo.jogos.length > 0);
+
+const totalDiarios = jogos.filter((jogo) => jogo.diario).length;
+---
+
+<Base>
+  <div class="pagina">
+    <div class="abertura">
+      <Cabecalho totalDiarios={totalDiarios} />
+      <p class="lema">{LEMA}</p>
+      <div class="ferramentas so-js">
+        <Busca />
+        <Visualizacao />
+      </div>
+    </div>
+
+    <main class="categorias">
+      {grupos.map((grupo) => (
+        <Categoria id={grupo.id} nome={grupo.nome} jogos={grupo.jogos} />
+      ))}
+      <p class="vazio" data-busca-vazia hidden>
+        Nenhum jogo encontrado.
+      </p>
+    </main>
+
+    <footer class="rodape">
+      <p class="atalhos so-js">
+        <kbd>/</kbd> buscar · <kbd>↑</kbd>
+        <kbd>↓</kbd> navegar · <kbd>Enter</kbd> abrir
+      </p>
+      <p>O check do dia zera à meia-noite e fica salvo só neste navegador.</p>
+    </footer>
+  </div>
+
+  <script>
+    import '../scripts/tema';
+    import '../scripts/checklist';
+    import '../scripts/busca';
+    import '../scripts/visualizacao';
+  </script>
+</Base>
+
+<style>
+  .pagina {
+    display: grid;
+    gap: 2.5rem;
+    max-width: var(--largura);
+    margin-inline: auto;
+    padding: clamp(1.25rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 2.5rem;
+  }
+
+  .abertura {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .ferramentas {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .lema {
+    color: var(--texto-suave);
+    text-wrap: balance;
+  }
+
+  .categorias {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .vazio {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--texto-fraco);
+    border: 1px dashed var(--borda-forte);
+    border-radius: var(--raio);
+  }
+
+  .rodape {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--borda);
+    font-size: 0.8125rem;
+    color: var(--texto-fraco);
+  }
+
+  .atalhos kbd + kbd {
+    margin-left: 0.25rem;
+  }
+
+  @media (hover: none) {
+    .atalhos {
+      display: none;
+    }
+  }
+</style>

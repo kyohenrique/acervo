@@ -1,0 +1,69 @@
+---
+import { Font } from 'astro:assets';
+import { LEMA } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+}
+
+const { titulo = 'Acervo', descricao = LEMA } = Astro.props;
+
+const urlCanonica = new URL(Astro.url.pathname, Astro.site);
+const imagemPrevia = new URL('/og.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={urlCanonica} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b0b0c" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Acervo" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={urlCanonica} />
+    <meta property="og:image" content={imagemPrevia} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--fonte-geist" preload />
+    <Font cssVariable="--fonte-geist-mono" />
+
+    <!-- Aplica o tema e o modo (grade/lista) salvos antes da primeira pintura, para nada piscar ou pular. -->
+    <script is:inline>
+      (() => {
+        const raiz = document.documentElement;
+        let tema = null;
+        let visualizacao = null;
+        try {
+          tema = localStorage.getItem('acervo:tema');
+          visualizacao = localStorage.getItem('acervo:visualizacao');
+        } catch {}
+        if (tema !== 'claro' && tema !== 'escuro') {
+          tema = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+        }
+        raiz.dataset.tema = tema;
+        raiz.dataset.visualizacao = visualizacao === 'lista' ? 'lista' : 'grade';
+        raiz.classList.add('js');
+        const cor = document.querySelector('meta[name="theme-color"]');
+        if (cor) cor.setAttribute('content', tema === 'claro' ? '#fafaf9' : '#0b0b0c');
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

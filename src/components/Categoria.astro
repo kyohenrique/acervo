@@ -1,0 +1,71 @@
+---
+import type { Jogo } from '../data/jogos';
+import CardJogo from './CardJogo.astro';
+
+interface Props {
+  id: string;
+  nome: string;
+  jogos: Jogo[];
+}
+
+const { id, nome, jogos } = Astro.props;
+const idTitulo = `categoria-${id}`;
+---
+
+<section class="categoria" aria-labelledby={idTitulo}>
+  <h2 id={idTitulo}>
+    {nome}
+    <span class="contagem" aria-hidden="true">
+      {jogos.length}
+    </span>
+  </h2>
+  <ul class="jogos" role="list">
+    {jogos.map((jogo) => (
+      <CardJogo jogo={jogo} nomeCategoria={nome} />
+    ))}
+  </ul>
+</section>
+
+<style>
+  .categoria {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texto-fraco);
+  }
+
+  .contagem {
+    font-family: var(--fonte-mono);
+    letter-spacing: 0;
+    opacity: 0.7;
+  }
+
+  .jogos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Modo lista: a categoria vira um bloco só, com uma linha por jogo (divisórias no CardJogo). */
+  :global([data-visualizacao='lista']) .jogos {
+    /* minmax(0, …): sem isso a coluna cresce até caber a descrição inteira (que não quebra linha). */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,28 @@
+{
+  "name": "acervo",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Os jogos diários da galera, num lugar só.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "format": "prettier --write .",
+    "favicons": "node scripts/baixar-favicons.mjs",
+    "icones": "node scripts/gerar-icones.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "sharp": "^0.35.4",
+    "typescript": "^6.0.3"
+  }
+}
