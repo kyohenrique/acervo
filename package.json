@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Os jogos diários da galera, num lugar só.",
+  "license": "MIT",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
