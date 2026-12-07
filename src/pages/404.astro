@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+---
+
+<Base titulo="Página não encontrada · Acervo" indexar={false}>
+  <div class="pagina">
+    <a class="marca" href="/">
+      <Logo tamanho={22} />
+      <span>acervo</span>
+    </a>
+
+    <main class="conteudo">
+      <!-- As peças lembram o logo: uma grade com uma peça em destaque. -->
+      <p class="pecas" aria-hidden="true">
+        <span class="peca">4</span>
+        <span class="peca destaque">0</span>
+        <span class="peca">4</span>
+      </p>
+      <h1>
+        <span class="sr-only">Erro 404:</span>
+        Essa página não está no acervo.
+      </h1>
+      <a class="botao" href="/">
+        Voltar para o acervo
+      </a>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .pagina {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100dvh;
+    max-width: var(--largura);
+    margin-inline: auto;
+    padding: clamp(1.25rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 2.5rem;
+  }
+
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    justify-self: start;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .conteudo {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1.5rem;
+    padding-bottom: 10vh;
+    text-align: center;
+  }
+
+  .pecas {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .peca {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio);
+    background: var(--superficie);
+    font-family: var(--fonte-mono);
+    font-size: 1.75rem;
+    font-weight: 600;
+    animation: virar 400ms ease both;
+  }
+
+  .peca:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .peca:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  .peca.destaque {
+    border-color: var(--destaque);
+    background: var(--destaque);
+    color: var(--sobre-destaque);
+  }
+
+  /* As peças viram uma a uma, como nos jogos de palavras. */
+  @keyframes virar {
+    from {
+      transform: rotateX(90deg);
+    }
+  }
+
+  h1 {
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+    text-wrap: balance;
+  }
+
+  .botao {
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-sm);
+    background: var(--superficie);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition:
+      border-color var(--transicao),
+      background-color var(--transicao);
+  }
+
+  .botao:hover {
+    border-color: var(--borda-forte);
+    background: var(--superficie-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .peca {
+      animation: none;
+    }
+  }
+</style>
